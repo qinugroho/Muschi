@@ -1,0 +1,606 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Der Muschimeister — Command Hub</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=UnifrakturMaguntia&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --chassis: #181613;
+      --panel: #221f1b;
+      --panel-raised: #2b2722;
+      --cream: #f4ebd9;
+      --cream-dim: #b5aa96;
+      --amber: #e67e22;
+      --amber-bright: #ff9436;
+      --forest: #245c36;
+      --forest-bright: #2f7846;
+      --border: #403a32;
+      --border-light: #574f44;
+      --shadow: #0b0a08;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background-color: var(--chassis);
+      color: var(--cream);
+      font-family: 'IBM Plex Mono', monospace;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      padding: 20px 14px 52px;
+      background-image:
+        linear-gradient(rgba(255, 255, 255, 0.02) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.02) 1px, transparent 1px);
+      background-size: 24px 24px;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 460px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    /* Top Hardware Status Strip */
+    .top-strip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--panel);
+      border: 2px solid var(--border);
+      padding: 7px 12px;
+      font-size: 0.68rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--cream-dim);
+      box-shadow: 3px 3px 0 var(--shadow);
+    }
+
+    .status-indicator {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      color: var(--cream);
+      font-weight: 600;
+    }
+
+    .led {
+      width: 8px;
+      height: 8px;
+      background: #3ddc84;
+      border: 1px solid #0b0a08;
+      display: inline-block;
+    }
+
+    /* Main Profile Console */
+    .profile-card {
+      background: var(--panel);
+      border: 2px solid var(--border-light);
+      box-shadow: 5px 5px 0 var(--shadow);
+      overflow: hidden;
+    }
+
+    .profile-banner {
+      height: 10px;
+      background: repeating-linear-gradient(
+        90deg,
+        var(--forest) 0px,
+        var(--forest) 33.33%,
+        var(--amber) 33.33%,
+        var(--amber) 66.66%,
+        var(--cream) 66.66%,
+        var(--cream) 100%
+      );
+      border-bottom: 2px solid var(--border);
+    }
+
+    .profile-body {
+      padding: 22px 18px 20px;
+      text-align: center;
+    }
+
+    .emblem {
+      width: 86px;
+      height: 86px;
+      margin: 0 auto 14px;
+      background: var(--forest);
+      border: 2px solid var(--amber);
+      box-shadow: 4px 4px 0 var(--shadow);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+    }
+
+    .emblem-letter {
+      font-family: 'UnifrakturMaguntia', serif;
+      font-size: 46px;
+      color: var(--cream);
+      line-height: 1;
+      user-select: none;
+    }
+
+    .emblem-tag {
+      position: absolute;
+      bottom: -8px;
+      background: var(--amber);
+      color: #12100d;
+      font-size: 0.58rem;
+      font-weight: 700;
+      padding: 1px 6px;
+      border: 1px solid var(--shadow);
+      letter-spacing: 0.08em;
+    }
+
+    .brand-title {
+      font-family: 'UnifrakturMaguntia', serif;
+      font-size: 2.35rem;
+      color: var(--cream);
+      line-height: 1.05;
+      margin-bottom: 8px;
+      letter-spacing: 0.4px;
+    }
+
+    .bio {
+      font-size: 0.78rem;
+      color: var(--cream-dim);
+      line-height: 1.5;
+      max-width: 350px;
+      margin: 0 auto 16px;
+    }
+
+    /* Action Bar: Follow X + Share + Copy */
+    .action-row {
+      display: grid;
+      grid-template-columns: 1.35fr 1fr 1fr;
+      gap: 8px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 9px 10px;
+      font-family: inherit;
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      text-decoration: none;
+      border: 2px solid var(--border-light);
+      background: var(--chassis);
+      color: var(--cream);
+      cursor: pointer;
+      box-shadow: 2px 2px 0 var(--shadow);
+      transition: transform 0.08s, background-color 0.12s, border-color 0.12s;
+    }
+
+    .btn:hover {
+      border-color: var(--amber);
+      background: var(--panel-raised);
+    }
+
+    .btn:active {
+      transform: translate(2px, 2px);
+      box-shadow: none;
+    }
+
+    .btn-x {
+      background: var(--cream);
+      color: #12100d;
+      border-color: var(--cream);
+    }
+
+    .btn-x:hover {
+      background: var(--amber-bright);
+      border-color: var(--amber-bright);
+      color: #12100d;
+    }
+
+    /* Category Filter Tabs */
+    .filter-strip {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 2px;
+      scrollbar-width: none;
+    }
+
+    .filter-strip::-webkit-scrollbar {
+      display: none;
+    }
+
+    .tab-btn {
+      flex: 1;
+      white-space: nowrap;
+      background: var(--panel);
+      color: var(--cream-dim);
+      border: 2px solid var(--border);
+      padding: 7px 10px;
+      font-family: inherit;
+      font-size: 0.7rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      cursor: pointer;
+      box-shadow: 2px 2px 0 var(--shadow);
+    }
+
+    .tab-btn:hover {
+      color: var(--cream);
+      border-color: var(--border-light);
+    }
+
+    .tab-btn.active {
+      background: var(--amber);
+      color: #12100d;
+      border-color: var(--amber);
+      font-weight: 700;
+    }
+
+    /* Link Cards */
+    .link-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+    }
+
+    .card {
+      display: flex;
+      align-items: stretch;
+      background: var(--panel);
+      border: 2px solid var(--border);
+      box-shadow: 4px 4px 0 var(--shadow);
+      transition: transform 0.08s, border-color 0.12s, background-color 0.12s;
+    }
+
+    .card:hover {
+      background: var(--panel-raised);
+      border-color: var(--amber);
+      transform: translate(-1px, -1px);
+    }
+
+    .card.featured {
+      border-color: var(--amber);
+      background: #252019;
+    }
+
+    .card-link {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      gap: 13px;
+      padding: 13px 14px;
+      text-decoration: none;
+      color: inherit;
+      min-width: 0;
+    }
+
+    .module-icon {
+      width: 42px;
+      height: 42px;
+      flex-shrink: 0;
+      background: var(--chassis);
+      border: 2px solid var(--border-light);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.2rem;
+    }
+
+    .card.featured .module-icon {
+      background: var(--amber);
+      color: #12100d;
+      border-color: var(--amber);
+    }
+
+    .card-body {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      margin-bottom: 4px;
+    }
+
+    .card-title {
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--cream);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .tag {
+      font-size: 0.58rem;
+      font-weight: 700;
+      padding: 2px 5px;
+      background: var(--forest);
+      color: var(--cream);
+      border: 1px solid var(--forest-bright);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      flex-shrink: 0;
+    }
+
+    .card.featured .tag {
+      background: var(--amber);
+      color: #12100d;
+      border-color: var(--amber);
+    }
+
+    .card-desc {
+      font-size: 0.73rem;
+      color: var(--cream-dim);
+      line-height: 1.4;
+    }
+
+    .card-copy {
+      width: 50px;
+      background: var(--chassis);
+      border: none;
+      border-left: 2px solid var(--border);
+      color: var(--cream-dim);
+      font-family: inherit;
+      font-size: 0.65rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      flex-shrink: 0;
+    }
+
+    .card-copy:hover {
+      color: var(--cream);
+      background: var(--panel-raised);
+    }
+
+    .card-copy.copied {
+      background: var(--forest-bright);
+      color: var(--cream);
+    }
+
+    /* Footer */
+    .footer {
+      margin-top: 10px;
+      text-align: center;
+      font-size: 0.68rem;
+      color: var(--cream-dim);
+      letter-spacing: 0.06em;
+    }
+
+    .footer a {
+      color: var(--amber);
+      text-decoration: none;
+      font-weight: 600;
+    }
+
+    .footer a:hover {
+      text-decoration: underline;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- Top Hardware Bar -->
+    <div class="top-strip">
+      <div class="status-indicator">
+        <span class="led"></span>
+        <span>SYS.ONLINE</span>
+      </div>
+      <span>DECK // 08 MODULES</span>
+    </div>
+
+    <!-- Profile Console -->
+    <section class="profile-card">
+      <div class="profile-banner"></div>
+      <div class="profile-body">
+        <div class="emblem">
+          <span class="emblem-letter">M</span>
+          <span class="emblem-tag">EST. 2026</span>
+        </div>
+        <h1 class="brand-title">Der Muschimeister</h1>
+        <p class="bio">Retro creative utilities, chiptune &amp; CRT tools, and 2,840 feline collectibles on Solana.</p>
+
+        <div class="action-row">
+          <a class="btn btn-x" href="https://x.com/duckzzyog" target="_blank" rel="noopener noreferrer">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/>
+            </svg>
+            <span>@duckzzyog</span>
+          </a>
+          <button class="btn" id="shareHubBtn">Share</button>
+          <button class="btn" id="copyHubBtn">Copy URL</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Category Filters -->
+    <nav class="filter-strip" id="filterBar"></nav>
+
+    <!-- Links Deck -->
+    <main class="link-stack" id="linkList"></main>
+
+    <!-- Footer -->
+    <footer class="footer">
+      DER MUSCHIMEISTER &bull; <a href="https://x.com/duckzzyog" target="_blank" rel="noopener noreferrer">@DUCKZZYOG</a> &bull; <a href="https://github.com/qinugroho" target="_blank" rel="noopener noreferrer">GITHUB</a>
+    </footer>
+  </div>
+
+  <script>
+    const LINKS = [
+      {
+        title: "Mint Der Muschimeister NFT",
+        subtitle: "2,840 feline collection live on Solana via LaunchMyNFT.",
+        url: "https://launchmynft.io/mint/muschi",
+        category: "Web3",
+        icon: "🐾",
+        badge: "Mint Live",
+        featured: true
+      },
+      {
+        title: "Der Muschimeister Generator",
+        subtitle: "Custom cat character builder, print-ready A4/A3 merch layouts & wallpaper studio.",
+        url: "https://muschimeister.vercel.app",
+        category: "Tools",
+        icon: "🐱",
+        badge: "Core"
+      },
+      {
+        title: "Muschic Groovebox",
+        subtitle: "Pocket chiptune cat-meow synthesizer, step sequencer & retro beat maker.",
+        url: "https://muschic.vercel.app",
+        category: "Media",
+        icon: "🎹"
+      },
+      {
+        title: "Muspat — Pattern Maker",
+        subtitle: "Seamless high-res PNG tile & repeating wallpaper generator from your artwork.",
+        url: "https://muspat.vercel.app",
+        category: "Tools",
+        icon: "🎨"
+      },
+      {
+        title: "Muscard — TCG Studio",
+        subtitle: "Retro trading card designer with custom stats, holographic foils & printable exports.",
+        url: "https://muscard.vercel.app",
+        category: "Tools",
+        icon: "🃏"
+      },
+      {
+        title: "Muschi Type",
+        subtitle: "Turn hand-drawn Procreate glyph sheets directly into installable .TTF fonts.",
+        url: "https://muschitype.vercel.app",
+        category: "Tools",
+        icon: "✒️"
+      },
+      {
+        title: "Muschi Reel",
+        subtitle: "CRT & VHS promo teaser video studio with scanlines, audio & NFT lookup.",
+        url: "https://muschireel.vercel.app",
+        category: "Media",
+        icon: "📺"
+      },
+      {
+        title: "Follow @duckzzyog on X",
+        subtitle: "Updates, new tool drops, art previews & community announcements.",
+        url: "https://x.com/duckzzyog",
+        category: "Social",
+        icon: "𝕏",
+        badge: "Follow"
+      },
+      {
+        title: "GitHub (@qinugroho)",
+        subtitle: "Open-source repositories, creative asset library & mobile-first builds.",
+        url: "https://github.com/qinugroho",
+        category: "Social",
+        icon: "💻"
+      }
+    ];
+
+    let activeCategory = "All";
+
+    const filterBar = document.getElementById("filterBar");
+    const linkList = document.getElementById("linkList");
+
+    function renderFilters() {
+      const categories = ["All", ...new Set(LINKS.map(item => item.category))];
+      filterBar.innerHTML = categories.map(cat => `
+        <button class="tab-btn ${cat === activeCategory ? "active" : ""}" data-cat="${cat}">
+          ${cat}
+        </button>
+      `).join("");
+
+      filterBar.querySelectorAll(".tab-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          activeCategory = btn.dataset.cat;
+          renderFilters();
+          renderLinks();
+        });
+      });
+    }
+
+    function renderLinks() {
+      const visible = activeCategory === "All"
+        ? LINKS
+        : LINKS.filter(item => item.category === activeCategory);
+
+      linkList.innerHTML = visible.map(item => `
+        <div class="card ${item.featured ? "featured" : ""}">
+          <a class="card-link" href="${item.url}" target="_blank" rel="noopener noreferrer">
+            <div class="module-icon">${item.icon || "🔗"}</div>
+            <div class="card-body">
+              <div class="card-header">
+                <span class="card-title">${item.title}</span>
+                ${item.badge ? `<span class="tag">${item.badge}</span>` : ""}
+              </div>
+              <div class="card-desc">${item.subtitle}</div>
+            </div>
+          </a>
+          <button class="card-copy" data-url="${item.url}" title="Copy link">
+            <span>COPY</span>
+          </button>
+        </div>
+      `).join("");
+
+      linkList.querySelectorAll(".card-copy").forEach(btn => {
+        btn.addEventListener("click", async () => {
+          try {
+            await navigator.clipboard.writeText(btn.dataset.url);
+            btn.innerHTML = "<span>DONE</span>";
+            btn.classList.add("copied");
+            setTimeout(() => {
+              btn.innerHTML = "<span>COPY</span>";
+              btn.classList.remove("copied");
+            }, 1400);
+          } catch {
+            btn.innerHTML = "<span>ERR</span>";
+          }
+        });
+      });
+    }
+
+    document.getElementById("copyHubBtn").addEventListener("click", async (e) => {
+      await navigator.clipboard.writeText(window.location.href);
+      e.target.textContent = "Copied!";
+      setTimeout(() => e.target.textContent = "Copy URL", 1400);
+    });
+
+    document.getElementById("shareHubBtn").addEventListener("click", async () => {
+      if (navigator.share) {
+        try {
+          await navigator.share({
+            title: "Der Muschimeister — Command Hub",
+            url: window.location.href
+          });
+        } catch {}
+      } else {
+        await navigator.clipboard.writeText(window.location.href);
+      }
+    });
+
+    renderFilters();
+    renderLinks();
+  </script>
+</body>
+</html>
